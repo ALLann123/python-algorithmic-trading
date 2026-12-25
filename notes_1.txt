@@ -1,0 +1,202 @@
+======================New Intelligent Agent=========================
+- Libraries:
+	> LangGraph
+	> FastMCP
+	> Groq
+- Goal: AI agent that monitors economic news, identifies events that
+could influence the US stock market and produces a structured briefing 
+to help us prepare for trading he S&P 500
+- Build something more useful than normal news scrapers.
+- Agent should understand relationships between:
+	economic announcements
+	market expectations
+	potential volatility in the S&P 500
+- Project Architecture:
+	External Data Sources(Forex Factory, FRED, News APIs)
+		|
+	FastMCP Server(calender, News, Market data, Economic indicators)
+		| 
+	LangGraph Agent(Retrieve--> Filter--> Analyze--> cross-check--> Report)
+		|
+	Groq LLM(openai/gpt-oss-120b)
+		|
+	Trading Intelligence Report
+		(High-Impact Events, Expected Volatility, Market risks, sources)
+
+==========What are we building?===========
+- Agent should answer:
+	What high-impact economic events are scheduled today?
+	Is there any news that could cause volatility in the S&P 500?
+	Are there important Federal Reserve Announcements?
+	Is the news potentially bullish, bearish, or uncertain for the S&P 500?
+	Events to watch out for before entering a trade?
+
+===========Data Sources==========
+- ForexFactory is our primary data source(not entirely depended on)
+Tools:
+1. ForexFactory:
+	> economic calender
+	> High-impact USD events
+	> Actual, forecast and previous figures
+	> News relevant to currencies and macroeconomic markets
+
+2. FRED(Free Economic Data):
+	> US Treasury yields
+	> Federal Funds Rate	
+	> Inflation indicators
+	> Unemployment and employment data
+
+3. Finnhub:
+	> Financial news
+	> Stock market data
+	> Company news
+	> Economic calender
+
+4. Financial Modeling Prep
+	> Economic calendar
+	> Stock prices
+	> Financial News
+	> Historical Market data
+
+5. Trading Economics:
+	Economic indicators
+	Historical data
+	Economic calendar
+	Forecasts and consensus
+
+6. CME Group
+	Es futures reference information
+	Contract specifications
+	Trading schedules
+	Market eduucation and research
+
+- We start with:
+	ForexFactory
+	FRED
+	Finnhub
+
+================Agent Interpret Economic news==================
+- We need to understand what information matters to the S&P
+Initial focus US economic events:
+Economic event			Why it matters 
+CPI				inflation and interest-rate expectations
+Core CPI			Underlying inflation
+PCE				Fed's preferred inflation measure
+Nonfarm Payrolls		Employment and economic strenght
+Unemployment Rate		Labour market conditions
+FOMC Interest Rate Decision	Monetary policy
+FOMC Press Conference		Future rate expectations
+Powell Speeches			Fred policy signals
+GDP				Economic growth
+ISM Manufacturing PMI		Services-sector activity
+Retail Sales			Consumer spending
+Initial Joblesss claims		Labour market conditions
+Treasury Auctions		Bond demand and yields
+
+=========Understanding the market reaction===========
+- Our agent must understand that news does not always have a straightforward
+bullish or bearish effect
+	Economic result ≠ automatic market direction.
+The agent will consider the forecast, actual result, prior result, market expectations,
+Trasury yields, and surrounding news before assigning a directional interpretation.
+
+============Why Separate FastMCP and LangGraph=================
+- FastMCP is responsible for retrieving information
+- LangGraph is responsible for deciding what to do with that information
+Example:
+	Retrieve economic calendar
+	Identify important events
+	Retrieve supporting news
+	Examine Treasurey yields
+	Analyze the potential implications
+	Produce the final briefing
+We are now able to add new data providers without rewriting our agent
+
+
+===========5. Project development roadmap================
+Version 1--> News retrieval
+	> economic calendar
+	> Financial news
+	> Treasury yields
+	> Groq analysis
+
+Version 2--> Market Inelligence
+	> News impact scoring
+	> CPI, NFP, and FOMC analysis
+	> Actual vs forecast comparisons
+	> Bullish, bearish or neutral interpreations
+
+Version 3--> Historical analysis
+	> store economic events
+	> compare historical market reactions
+	> identify reccuring volatility patterns
+	> Build a news database
+
+Version 4--> Trading session Intelligence
+	> New York session monitoring
+	> Pre-market briefing
+	> Important event alerts
+	> Scheduled news checks
+
+Version 5--> Advanced agent
+	> Multiple specialized agents
+	> Real-time market feeds
+	> S&P 500 futures monitoring
+	> Backtesting news-impact hypotheses
+	> Dashboard and notifications.
+
+===========Create project=================
+- Create virtual environment:
+	cmd>> uv venv
+Activate:
+	cmd>> .venv\Scripts\activate
+- Install dependancies:
+	cmd>> uv pip install langgraph langchain-core langchain-groq fastmcp langchain-mcp-adapters httpx python-dotenv pydantic 
+
+Forex_Intelligence_Agent/
+│
+├── .env
+├── .gitignore
+│
+├── server/
+│   ├── __init__.py
+│   └── market_tools.py
+│
+├── agent/
+│   ├── __init__.py
+│   ├── graph.py
+│   └── prompts.py
+│
+└── main.py
+
+Responsiblities:
+1. market_tools.py: FastMCP server and API intergrations
+2. graph.py: 	LangGraph workflow
+3. prompts.py:	Agent instructions
+4. main.py: 	Application entry point
+5. .env:	API credentials
+
+=========.env file==========
+GROQ_API_KEY=your_groq_api_key
+
+FINNHUB_API_KEY=your_finnhub_api_key
+
+FRED_API_KEY=your_fred_api_key
+
+- We get the APIs on there sites
+
+
+=================Understand the MCP Server=================
+- Before implementing the tools, understand what we are building.
+Model Context Protocol: Allows An AI application to discover and use external tools through 
+a standardized interface.
+- Imagine we have this Python function:
+def get_market_news():
+	return "Latest news"
+FastMCP allows us to expose it as an MCP tool:
+Now the client can invoke this tools
+- Our first MCP server will expose three working tools:
+1. Economic calendar retrival through finnhub
+2. Financial news 
+
+
